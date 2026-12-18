@@ -1,4 +1,4 @@
-# Writelify (antes ContentFlash)
+# Writelify
 
 Plataforma SaaS en Django para generar contenido con IA (OpenAI + LangChain) a partir de PDFs, de URLs o de los resultados de Google (SERP). Cada usuario guarda su propia clave de OpenAI y paga por uso con un saldo.
 
