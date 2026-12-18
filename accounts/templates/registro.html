@@ -1,0 +1,99 @@
+{% extends 'base_account.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026. Mantiene los campos y la validación de 2023. #}
+
+{% block titulo %}Crear cuenta{% endblock %}
+
+{% block content %}
+<h1>Crea tu cuenta</h1>
+<p class="wl-sub">Empieza a generar contenido en menos de un minuto.</p>
+
+{% if registro_exitoso %}
+<div class="alert alert-success">
+  <i class="bi bi-check-circle mr-1"></i> ¡Cuenta creada! Ya puedes <a href="{% url 'login' %}" class="alert-link">iniciar sesión</a>.
+</div>
+{% endif %}
+
+<form method="post" onsubmit="return validateForm()" novalidate>
+  {% csrf_token %}
+  <div class="form-row">
+    <div class="form-group col-sm-6">
+      <label for="id_nombre">Nombre</label>
+      <input type="text" class="form-control" id="id_nombre" name="id_nombre" required>
+    </div>
+    <div class="form-group col-sm-6">
+      <label for="id_apellidos">Apellidos</label>
+      <input type="text" class="form-control" id="id_apellidos" name="id_apellidos" required>
+    </div>
+  </div>
+  {% if campos_vacios %}<small class="form-text text-danger mt-n2 mb-2">Escribe tu nombre y apellidos.</small>{% endif %}
+
+  <div class="form-group">
+    <label for="id_email">Email</label>
+    <input type="email" class="form-control {% if email_existente %}is-invalid{% endif %}" id="id_email" name="email" placeholder="tu@email.com" required>
+    {% if email_existente %}<div class="invalid-feedback">Ya existe una cuenta con ese email.</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label for="id_contraseña">Contraseña</label>
+    <div class="input-group">
+      <input type="password" class="form-control" id="id_contraseña" name="contraseña" required>
+      <div class="input-group-append">
+        <button class="btn" type="button" data-toggle-password="id_contraseña" title="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+      </div>
+    </div>
+    <small class="form-text text-muted">Mínimo 8 caracteres, con una mayúscula y un símbolo.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="id_repetir_contraseña">Repite la contraseña</label>
+    <input type="password" class="form-control" id="id_repetir_contraseña" name="repetir_contraseña" required>
+    <small id="passwordMismatchError" class="form-text text-danger d-none">Las contraseñas no coinciden.</small>
+  </div>
+
+  <div class="custom-control custom-checkbox mb-3">
+    <input type="checkbox" class="custom-control-input" id="id_aceptar_terminos" name="aceptar_terminos" required>
+    <label class="custom-control-label font-weight-normal" for="id_aceptar_terminos">Acepto los términos y condiciones</label>
+  </div>
+
+  {% if contraseña_invalida %}<div class="alert alert-danger py-2">La contraseña debe tener al menos 8 caracteres, una mayúscula y un símbolo.</div>{% endif %}
+  {% if contrasenas_no_coinciden %}<div class="alert alert-danger py-2">Las contraseñas no coinciden.</div>{% endif %}
+  <div id="errorMensaje" class="alert alert-danger py-2 d-none"></div>
+
+  <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+</form>
+
+<div class="wl-auth-links">
+  ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function validateForm() {
+    var contraseña = document.getElementById('id_contraseña').value;
+    var repetir = document.getElementById('id_repetir_contraseña').value;
+    var errorMensaje = document.getElementById('errorMensaje');
+    var mismatch = document.getElementById('passwordMismatchError');
+    var errores = [];
+
+    if (!document.getElementById('id_nombre').value.trim() || !document.getElementById('id_apellidos').value.trim()) {
+      errores.push('Escribe tu nombre y apellidos.');
+    }
+    if (!document.getElementById('id_email').checkValidity()) {
+      errores.push('Escribe un email válido.');
+    }
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(contraseña) || !/[A-Z]/.test(contraseña) || contraseña.length < 8) {
+      errores.push('La contraseña debe tener al menos 8 caracteres, una mayúscula y un símbolo.');
+    }
+    if (!document.getElementById('id_aceptar_terminos').checked) {
+      errores.push('Debes aceptar los términos y condiciones.');
+    }
+    mismatch.classList.toggle('d-none', contraseña === repetir);
+    if (contraseña !== repetir) { errores.push('Las contraseñas no coinciden.'); }
+
+    errorMensaje.innerHTML = errores.join('<br>');
+    errorMensaje.classList.toggle('d-none', errores.length === 0);
+    return errores.length === 0;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base_app.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026. La función está desactivada. #}
+
+{% block titulo %}Desde Google{% endblock %}
+{% block titulo_barra %}Generar contenido{% endblock %}
+
+{% block main %}
+<div class="wl-page-head">
+  <h1>Generar contenido desde Google</h1>
+  <p>Analiza los primeros resultados de Google para una palabra clave y genera contenido a partir de ellos.</p>
+</div>
+
+{% if no_disponible %}
+<div class="alert alert-warning d-flex align-items-center" role="alert" style="border-radius: 12px;">
+  <i class="bi bi-exclamation-triangle mr-2"></i>
+  Esta función ya no está disponible. Dependía de un servicio externo de búsqueda que se ha retirado.
+</div>
+{% endif %}
+
+<div class="wl-card">
+  <form method="POST" action="{% url 'generatecontentfromserp' %}" id="google-serp-form" class="wl-ajax">
+    {% csrf_token %}
+    <fieldset {% if no_disponible %}disabled{% endif %}>
+      <div class="form-row">
+        <div class="form-group col-md-8">
+          <label for="keyword">Palabra clave</label>
+          <input type="text" class="form-control" id="keyword" name="keyword" required>
+        </div>
+        <div class="form-group col-md-4">
+          <label for="serp">Google de</label>
+          <select class="custom-select" id="serp" name="serp">
+            <option value="argentina">Argentina</option>
+            <option value="alemania">Alemania</option>
+            <option value="francia">Francia</option>
+            <option value="mexico">México</option>
+            <option value="portugal">Portugal</option>
+            <option value="reino_unido">Reino Unido</option>
+            <option value="espana" selected>España</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="prompt">¿Qué quieres generar?</label>
+        <textarea class="form-control" id="prompt" name="prompt" rows="3" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-stars mr-1"></i> Generar contenido</button>
+    </fieldset>
+  </form>
+</div>
+
+{% include 'resultado.html' %}
+{% endblock %}

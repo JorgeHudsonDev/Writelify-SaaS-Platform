@@ -1,0 +1,25 @@
+# Secretos: nunca subir el .env real
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Archivos generados por Django
+# (solo la carpeta static/ de la raíz, que crea collectstatic; app/static/ sí se sube)
+/static/
+/media/
+*.sqlite3
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

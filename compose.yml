@@ -1,0 +1,30 @@
+# Legacy (2023). Nuevo en 2026: nombre writelify y credenciales leídas del .env.
+# El código sin marcar es el original; los bloques entre [NUEVO 2026] y [FIN NUEVO 2026] se añadieron o cambiaron en 2026.
+# [NUEVO 2026]
+# Las credenciales se leen del archivo .env (ver .env.example)
+name: writelify
+# [FIN NUEVO 2026]
+
+services:
+
+  db:
+    image: postgres
+    # [NUEVO 2026]
+    container_name: writelify-db
+    restart: always
+    environment:
+      # [NUEVO 2026]
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      # [FIN NUEVO 2026]
+    ports:
+      - 5432:5432
+
+  adminer:
+    image: adminer
+    # [NUEVO 2026]
+    container_name: writelify-adminer
+    restart: always
+    ports:
+      - 8080:8080

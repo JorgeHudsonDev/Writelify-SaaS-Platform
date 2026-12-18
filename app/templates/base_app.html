@@ -1,0 +1,113 @@
+{# [NUEVO 2026] Plantilla rehecha en 2026 (diseño nuevo). Sustituye a la de 2023. #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Writelify{% endblock %} · Writelify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+{% with url_actual=request.resolver_match.url_name %}
+<div class="wl-shell">
+
+  <!-- Menú lateral -->
+  <aside class="wl-sidebar">
+    <a class="wl-brand" href="{% url 'app/onboarding' %}">
+      <span class="wl-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+      Writelify
+    </a>
+    <nav class="wl-nav">
+      <a href="{% url 'app/onboarding' %}" class="{% if url_actual == 'app/onboarding' %}active{% endif %}"><i class="bi bi-grid"></i> Inicio</a>
+      <div class="wl-nav-title">Generar contenido</div>
+      <a href="{% url 'generatecontentfrompdf' %}" class="{% if url_actual == 'generatecontentfrompdf' %}active{% endif %}"><i class="bi bi-file-earmark-pdf"></i> Desde PDF</a>
+      <a href="{% url 'generatecontentfromurls' %}" class="{% if url_actual == 'generatecontentfromurls' %}active{% endif %}"><i class="bi bi-link-45deg"></i> Desde URLs</a>
+      <a href="{% url 'generatecontentfromserp' %}" class="is-off {% if url_actual == 'generatecontentfromserp' %}active{% endif %}"><i class="bi bi-google"></i> Desde Google <span class="wl-tag">No disponible</span></a>
+      <div class="wl-nav-title">Cuenta</div>
+      <a href="{% url 'app/configuration' %}" class="{% if url_actual == 'app/configuration' %}active{% endif %}"><i class="bi bi-gear"></i> Configuración</a>
+      <a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a>
+    </nav>
+    <div class="wl-sidebar-footer">© 2026 Writelify · Proyecto de portafolio</div>
+  </aside>
+
+  <!-- Contenido -->
+  <main class="wl-main">
+    <header class="wl-topbar">
+      <h2 class="wl-topbar-title">{% block titulo_barra %}{% endblock %}</h2>
+      <div class="wl-topbar-right">
+        <span class="wl-balance" title="Saldo disponible"><i class="bi bi-wallet2"></i> {{ user.account.saldo_account.saldo_disponible|default:"0,00" }} €</span>
+        <div class="dropdown">
+          <a href="#" class="wl-user" id="menuUsuario" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <span class="wl-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+            {{ user.first_name|default:user.username }}
+            <i class="bi bi-chevron-down small"></i>
+          </a>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menuUsuario">
+            <a class="dropdown-item" href="{% url 'app/configuration' %}"><i class="bi bi-gear"></i>Configuración</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wl-content">
+      {% block main %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endwith %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Formularios de las herramientas: se envían por AJAX y la respuesta (o el error) se muestra en #chat_text
+  $(function () {
+    var $salida = $('#chat_text');
+
+    $('form.wl-ajax').on('submit', function (event) {
+      event.preventDefault();
+      var $form = $(this);
+      var $boton = $form.find('button[type=submit]');
+      var textoBoton = $boton.html();
+
+      $boton.prop('disabled', true).html('<span class="spinner-border spinner-border-sm mr-2"></span>Generando…');
+      $salida.removeClass('is-error').val('Procesando, puede tardar unos segundos…');
+
+      $.ajax({
+        url: $form.attr('action'),
+        type: 'POST',
+        data: new FormData(this),
+        processData: false,
+        contentType: false
+      }).done(function (response) {
+        if (response.error) {
+          $salida.addClass('is-error').val(response.error);
+        } else {
+          $salida.val(response.chat_text);
+        }
+        if (response.nuevo_saldo !== undefined) {
+          $('.wl-balance').html('<i class="bi bi-wallet2"></i> ' + response.nuevo_saldo + ' €');
+        }
+      }).fail(function (xhr) {
+        $salida.addClass('is-error').val('Error del servidor (' + xhr.status + '). Mira la consola de runserver.');
+      }).always(function () {
+        $boton.prop('disabled', false).html(textoBoton);
+      });
+    });
+
+    $('.wl-copy').on('click', function () {
+      navigator.clipboard.writeText($salida.val());
+      var $b = $(this); $b.text('Copiado');
+      setTimeout(function () { $b.html('<i class="bi bi-clipboard"></i> Copiar'); }, 1500);
+    });
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

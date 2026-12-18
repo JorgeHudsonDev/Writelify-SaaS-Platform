@@ -1,0 +1,57 @@
+{% extends 'base_app.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026. Mantiene los nombres de los campos de 2023. #}
+
+{% block titulo %}Desde URLs{% endblock %}
+{% block titulo_barra %}Generar contenido{% endblock %}
+
+{% block main %}
+<div class="wl-page-head">
+  <h1>Generar contenido desde URLs</h1>
+  <p>Añade una o varias páginas web. Writelify extrae su texto y genera contenido nuevo a partir de él (0,20 € por consulta nueva).</p>
+</div>
+
+<div class="wl-card">
+  <form method="POST" action="{% url 'generatecontentfromurls' %}" id="url-form" class="wl-ajax">
+    {% csrf_token %}
+    <label>Páginas web</label>
+    <div id="url-container">
+      <div class="input-group mb-2">
+        <input type="url" class="form-control url-input" name="url1" placeholder="https://..." required>
+      </div>
+    </div>
+    <button type="button" class="btn btn-light btn-sm mb-3" id="add-url-btn"><i class="bi bi-plus-lg mr-1"></i> Añadir otra URL</button>
+
+    <div class="form-group">
+      <label for="prompt">¿Qué quieres generar?</label>
+      <textarea id="prompt" name="prompt" class="form-control" rows="3" placeholder="Por ejemplo: Compara lo que dicen estas páginas y escribe un resumen" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-stars mr-1"></i> Generar contenido</button>
+  </form>
+</div>
+
+{% include 'resultado.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  $(function () {
+    // Las URLs se llaman url1, url2, url3… sin huecos, que es lo que espera la vista
+    function renumerar() {
+      $('#url-container .url-input').each(function (i) { $(this).attr('name', 'url' + (i + 1)); });
+    }
+    $('#add-url-btn').on('click', function () {
+      var $fila = $('<div class="input-group mb-2">' +
+        '<input type="url" class="form-control url-input" placeholder="https://..." required>' +
+        '<div class="input-group-append"><button type="button" class="btn quitar-url" title="Quitar"><i class="bi bi-x-lg"></i></button></div>' +
+        '</div>');
+      $('#url-container').append($fila);
+      renumerar();
+      $fila.find('input').trigger('focus');
+    });
+    $('#url-container').on('click', '.quitar-url', function () {
+      $(this).closest('.input-group').remove();
+      renumerar();
+    });
+  });
+</script>
+{% endblock %}

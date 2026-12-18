@@ -1,0 +1,49 @@
+{% extends 'base_app.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026: panel de inicio. Sustituye a la de 2023. #}
+
+{% block titulo %}Inicio{% endblock %}
+{% block titulo_barra %}Inicio{% endblock %}
+
+{% block main %}
+<div class="wl-page-head">
+  <h1>Hola, {{ user.first_name|default:user.username }} 👋</h1>
+  <p>Genera contenido con IA a partir de tus documentos y de páginas web.</p>
+</div>
+
+<div class="wl-stats">
+  <div class="wl-stat">
+    <div class="wl-stat-label">Saldo disponible</div>
+    <div class="wl-stat-value">{{ user.account.saldo_account.saldo_disponible|default:"0,00" }} €</div>
+  </div>
+  <div class="wl-stat">
+    <div class="wl-stat-label">Clave de OpenAI</div>
+    {% if user.account.clave_openai %}
+      <div class="wl-stat-value ok"><i class="bi bi-check-circle"></i> Configurada</div>
+    {% else %}
+      <div class="wl-stat-value warn"><a href="{% url 'app/configuration' %}">Añadir clave</a></div>
+    {% endif %}
+  </div>
+  <div class="wl-stat">
+    <div class="wl-stat-label">Modelo</div>
+    <div class="wl-stat-value">{{ user.account.get_modelo_gpt_display|default:"—" }}</div>
+  </div>
+</div>
+
+<div class="wl-tools">
+  <a class="wl-tool" href="{% url 'generatecontentfrompdf' %}">
+    <span class="wl-tool-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+    <h3>Desde un PDF</h3>
+    <p>Sube un documento y pregúntale lo que necesites: resúmenes, artículos, ideas…</p>
+  </a>
+  <a class="wl-tool" href="{% url 'generatecontentfromurls' %}">
+    <span class="wl-tool-icon"><i class="bi bi-link-45deg"></i></span>
+    <h3>Desde URLs</h3>
+    <p>Junta el contenido de varias páginas web y genera un texto nuevo a partir de ellas.</p>
+  </a>
+  <a class="wl-tool is-off" href="{% url 'generatecontentfromserp' %}">
+    <span class="wl-tool-icon"><i class="bi bi-google"></i></span>
+    <h3>Desde Google</h3>
+    <p>Analizaba los primeros resultados de Google para una palabra clave. Ya no está disponible.</p>
+  </a>
+</div>
+{% endblock %}

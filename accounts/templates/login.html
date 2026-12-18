@@ -1,0 +1,37 @@
+{% extends 'base_account.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026. Mantiene los nombres de los campos de 2023. #}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<h1>Bienvenido de nuevo</h1>
+<p class="wl-sub">Inicia sesión para seguir creando contenido.</p>
+
+<form method="post">
+  {% csrf_token %}
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+  <div class="form-group">
+    <label for="id_email">Email</label>
+    <input type="email" class="form-control {% if email_incorrecto %}is-invalid{% endif %}" id="id_email" name="email" placeholder="tu@email.com" required autofocus>
+    {% if email_incorrecto %}<div class="invalid-feedback">No hay ninguna cuenta con ese email.</div>{% endif %}
+  </div>
+
+  <div class="form-group">
+    <label for="id_contraseña">Contraseña</label>
+    <div class="input-group">
+      <input type="password" class="form-control {% if contrasena_incorrecta %}is-invalid{% endif %}" id="id_contraseña" name="contraseña" required>
+      <div class="input-group-append">
+        <button class="btn" type="button" data-toggle-password="id_contraseña" title="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+      </div>
+    </div>
+    {% if contrasena_incorrecta %}<small class="form-text text-danger">La contraseña no es correcta.</small>{% endif %}
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block mt-4">Iniciar sesión</button>
+</form>
+
+<div class="wl-auth-links">
+  ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate gratis</a>
+</div>
+{% endblock %}

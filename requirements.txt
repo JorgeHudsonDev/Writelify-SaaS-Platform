@@ -1,0 +1,23 @@
+# Usa Python 3.10 a 3.13 (probado con 3.12 y 3.13)
+Django>=5.2,<5.3
+django-bootstrap4
+python-dotenv
+psycopg[binary]>=3.1
+
+# IA (LangChain 0.3 + OpenAI)
+langchain>=0.3,<0.4
+langchain-core>=0.3,<0.4
+langchain-community>=0.3,<0.4
+langchain-openai>=0.3,<0.4
+openai
+faiss-cpu
+
+# Scraping y documentos
+pypdf
+trafilatura
+beautifulsoup4
+requests
+# En Windows libmagic viene incluido en python-magic-bin
+python-magic; sys_platform != "win32"
+python-magic-bin; sys_platform == "win32"
+aiofiles

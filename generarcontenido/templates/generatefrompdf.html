@@ -1,0 +1,64 @@
+{% extends 'base_app.html' %}
+{# [NUEVO 2026] Plantilla rehecha en 2026. Mantiene los nombres de los campos de 2023. #}
+
+{% block titulo %}Desde PDF{% endblock %}
+{% block titulo_barra %}Generar contenido{% endblock %}
+
+{% block main %}
+<div class="wl-page-head">
+  <h1>Generar contenido desde un PDF</h1>
+  <p>Sube un documento (máx. 50 MB) o elige uno que ya hayas subido, y escribe qué quieres obtener de él.</p>
+</div>
+
+<div class="wl-card">
+  <form method="post" id="pdfForm" class="wl-ajax" action="{% url 'generatecontentfrompdf' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="wl-drop" id="zonaPdf">
+          <input type="file" id="upload_pdf" name="upload_pdf" accept="application/pdf">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="wl-drop-text" id="nombrePdf">Arrastra un PDF aquí o haz clic para elegirlo</div>
+          <div class="wl-drop-hint">Se cobra según el tamaño del archivo</div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="wl-or d-lg-none">o</div>
+        <div class="form-group mt-lg-0">
+          <label for="selected_pdf">O usa uno de tus PDFs</label>
+          <select name="selected_pdf" id="selected_pdf" class="custom-select">
+            <option value="">{% if pdf_files %}Selecciona un PDF{% else %}Aún no has subido ninguno{% endif %}</option>
+            {% for pdf_file in pdf_files %}
+              <option value="{{ pdf_file }}">{{ pdf_file }}</option>
+            {% endfor %}
+          </select>
+          <small class="form-text text-muted">Usar un PDF ya subido no tiene coste de subida.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group mt-3">
+      <label for="consulta">¿Qué quieres generar?</label>
+      <textarea id="consulta" name="consulta" class="form-control" rows="3" placeholder="Por ejemplo: Escribe un artículo de 500 palabras con las ideas principales del documento" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-stars mr-1"></i> Generar contenido</button>
+  </form>
+</div>
+
+{% include 'resultado.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  $(function () {
+    var $zona = $('#zonaPdf');
+    $('#upload_pdf').on('change', function () {
+      var archivo = this.files[0];
+      $('#nombrePdf').text(archivo ? archivo.name : 'Arrastra un PDF aquí o haz clic para elegirlo');
+      if (archivo) { $('#selected_pdf').val(''); }
+    });
+    $zona.on('dragover', function () { $zona.addClass('dragover'); })
+         .on('dragleave drop', function () { $zona.removeClass('dragover'); });
+  });
+</script>
+{% endblock %}
